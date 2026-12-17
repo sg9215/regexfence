@@ -61,6 +61,12 @@ class TestDifferentialVsRe:
 
     @pytest.mark.parametrize("pat,text", CASES)
     def test_groups_match_re(self, pat, text):
+        if (pat, text) == (r"(a|ab)+?c", "abc") and \
+                sys.version_info < (3, 11):
+            # CPython 3.10 had a capture bug here (group 'b' is impossible
+            # from branches a|ab); fixed in 3.11.  The engine implements
+            # the fixed semantics - skip the buggy interpreter.
+            pytest.skip("CPython 3.10 capture bug fixed in 3.11")
         try:
             compiled = bounded_compile(pat)
         except UnsupportedPatternError:
@@ -142,12 +148,22 @@ class TestModes:
 class TestUnsupported:
     @pytest.mark.parametrize("pat,kind", [
         (r"a(?=b)", "lookahead"), (r"(?<!a)b", "lookbehind-negative"),
-        (r"(a)\1", "backref"), (r"(?i)ab", "flags"), (r"(?>a)", "atomic"),
-    ])
+        (r"(a)\1", "backref"), (r"(?i)ab", "flags"),
+    ] + ([(r"(?>a)", "atomic"), (r"a*+a", "possessive"),
+          (r"(?:ab|a)*+ab", "possessive")]
+         if sys.version_info >= (3, 11) else []))
     def test_compile_rejects(self, pat, kind):
         with pytest.raises(UnsupportedPatternError) as exc:
             bounded_compile(pat)
         assert kind in exc.value.kinds
+
+    @pytest.mark.skipif(sys.version_info >= (3, 11),
+                        reason="3.10 re rejects the atomic syntax itself")
+    def test_atomic_and_possessive_syntax_rejected_on_310(self):
+        with pytest.raises(PatternError):
+            bounded_compile(r"(?>a)")
+        with pytest.raises(PatternError):
+            bounded_compile(r"a*+a")
 
     def test_invalid_pattern_raises_pattern_error(self):
         with pytest.raises(PatternError):
@@ -156,6 +172,37 @@ class TestUnsupported:
     def test_bad_flags_rejected(self):
         with pytest.raises(UnsupportedPatternError):
             bounded_compile(r"\d+", flags=re.IGNORECASE)
+
+
+class TestBoundaryEdges:
+    def test_b_and_B_never_match_empty_string(self):
+        # re 3.12: re.search(r"\B", "") -> None, re.search(r"\b", "") -> None
+        assert not bounded_search(r"\B", "").matched
+        assert not bounded_search(r"\b", "").matched
+        assert not bounded_search(r"(\B|a)", "").matched
+
+    def test_B_matches_between_word_chars(self):
+        assert bounded_search(r"\B", "ab").span(0) == (1, 1)
+
+    def test_possessive_never_compiles(self):
+        # a*+a matches nothing in re (possessive, no backtrack); running it
+        # as greedy would silently produce wrong verdicts.  On 3.10 the
+        # syntax itself is rejected by re and by the parser (PatternError).
+        with pytest.raises((UnsupportedPatternError, PatternError)):
+            bounded_compile(r"a*+a")
+
+
+class TestScanBudgetContract:
+    def test_lead_skip_honors_budget(self):
+        # searching for 'a' in 300k b's with a tiny budget must report
+        # exhaustion, not burn the whole skip in unbounded steps
+        m = bounded_search(r"a", "b" * 300_000, max_steps=2_000)
+        assert m.budget_exhausted and m.steps <= 2_000
+
+    def test_lead_skip_finds_late_needle_within_budget(self):
+        m = bounded_search(r"needle", "-" * 5_000 + "needle",
+                           max_steps=200_000)
+        assert m.matched and m.span(0) == (5_000, 5_006)
 
 
 class TestDollarQuirk:

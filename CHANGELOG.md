@@ -63,6 +63,11 @@ Initial public release.
 - The lead-skip scan honors the step budget (steps ≤ max_steps holds
   unconditionally).
 - Comment-transparent quantifier binding: `a(?#c)*` == `a*` exactly.
+- Possessive/atomic *syntax* is gated to Python >= 3.11 (3.10's `re`
+  predates it); on 3.10 the parser rejects it like that interpreter. The
+  engine documents (and skips) CPython 3.10's buggy capture for
+  `(a|ab)+?c`-shaped lazy alternations, implementing the fixed 3.11+
+  semantics.
 - Guard envelopes unexpected exceptions; multi-target `--json` emits one
   array; analyzer first-char descriptors look past zero-width anchors.
 

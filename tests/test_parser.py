@@ -17,7 +17,7 @@ class TestAcceptanceAgreement:
         "(a)(b)", "(?:a)", "(?P<n>a)", "[a-z]", "[^a-z]", "[]a]", "[]]",
         "[a-]", "[-a]", "[a\\-z]", "[\\d]", "\\d+", "\\w*", "\\s\\S",
         "\\b\\B", "\\A\\Z", "a|b|c", "(a|)*", "(?i)ab", "(?=a)", "(?!a)",
-        "(?<=a)", "(?<!a)", "(?>a)", "(a)\\1", r"\x41", r"\u0041",
+        "(?<=a)", "(?<!a)", "(a)\\1", r"\x41", r"\u0041",
         r"\N{LATIN SMALL LETTER A}", "[[:alpha:]]", r"a\vb", r"(?#x)a",
         r"\01", r"\101", "(?:)*", "a{,}", "(a)\\1",
         # comment-transparent quantifier binding (re: a(?#c)* == a*)

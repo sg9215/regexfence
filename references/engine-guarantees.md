@@ -40,7 +40,13 @@ Rejected at compile time with `UnsupportedPatternError`: lookaheads and
 lookbehinds, backreferences (`\1`, `\g<n>`, `(?P=n)`), inline flags
 (`(?i)`, ...), possessive quantifiers (`*+`) — running them as greedy
 would silently produce wrong verdicts — atomic (`(?>...)`) groups, and
-all flags other than `re.DOTALL`. The parser still *parses* these
+all flags other than `re.DOTALL`.  On Python 3.10 the possessive/atomic
+*syntax* itself is rejected (that interpreter's `re` predates it).
+
+The engine implements the FIXED (Python >= 3.11) capture semantics; the
+one known interpreter divergence is CPython 3.10's buggy capture for
+`(a|ab)+?c`-shaped lazy alternations (a 3.10 bug, fixed in 3.11), which
+the test suite documents and skips on 3.10. The parser still *parses* these
 constructs structurally so the risk analyzer can audit patterns
 containing them.
 

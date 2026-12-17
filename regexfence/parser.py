@@ -26,15 +26,23 @@ Deliberate, documented divergences from ``re`` (caps, not semantics):
 
 Quantified anchors ("^*", "$+", "\\b{2}") raise "nothing to repeat",
 matching ``re`` on every supported version (verified on 3.10 and 3.12).
+Possessive quantifiers and atomic groups are gated to Python >= 3.11,
+where ``re`` introduced them (3.10 rejects the syntax, and so does this
+parser); their *semantics* are never executed by the bounded engine on
+any version.
 """
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 import unicodedata
 
 # Quantified anchors ("^*" -> "nothing to repeat") are rejected by re on
 # every supported version (verified on CPython 3.10 and 3.12).
 REJECT_ANCHOR_QUANTIFIERS = True
+# Possessive quantifiers ("a*+") and atomic groups ("(?>...)") were added
+# in Python 3.11; 3.10's re rejects the syntax outright.
+SUPPORTS_ATOMIC = sys.version_info >= (3, 11)
 
 __all__ = [
     "PatternError",
@@ -317,6 +325,8 @@ class _Parser:
             self.take()
             return Repeat(rep.child, rep.minimum, rep.maximum, lazy=True)
         if c == "+":
+            if not SUPPORTS_ATOMIC:
+                self.err("multiple repeat", self.pos)
             self.take()
             return Repeat(rep.child, rep.minimum, rep.maximum, possessive=True)
         return rep
@@ -432,6 +442,8 @@ class _Parser:
                     return self._wrap_inner("lookbehind-negative", open_pos)
                 self.err("unknown extension (?<%s" % (c3 or ""), open_pos)
             elif c2 == ">":
+                if not SUPPORTS_ATOMIC:
+                    self.err("unknown extension (?>", open_pos)
                 self.take()
                 return self._wrap_inner("atomic", open_pos)
             elif c2 == "#":

@@ -1,4 +1,6 @@
 """Risk analyzer tests: finding codes, bands, benign patterns, corpus."""
+import sys
+
 import pytest
 
 from regexfence.corpus import EVIL_CORPUS
@@ -34,6 +36,14 @@ class TestFindingCodes:
     def test_rf002_unsupported_construct(self):
         res = scan_pattern(r"foo(?=bar)baz")
         assert res.has("RF002") and not res.engine_compatible
+
+    @pytest.mark.skipif(sys.version_info < (3, 11),
+                        reason="3.10 re rejects possessive syntax itself")
+    def test_rf002_possessive_quantifier(self):
+        # a*+a would silently mis-execute as greedy -> must be flagged
+        res = scan_pattern(r"a*+a")
+        assert res.has("RF002") and not res.engine_compatible
+        assert any("possessive" in f.message for f in res.findings)
 
     def test_rf001_invalid_pattern(self):
         res = scan_pattern("(ab")
