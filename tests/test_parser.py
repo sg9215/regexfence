@@ -1,6 +1,5 @@
 """Parser tests: acceptance agreement with re.compile, AST shape, errors."""
 import re
-import sys
 import warnings
 
 import pytest
@@ -36,14 +35,9 @@ class TestAcceptanceAgreement:
         "{2}", "{1,2}", "{,3}",
         # backrefs must reference closed groups (in-order, like re)
         r"\1(a)", "(a\\1)", r"(?P=x)(?P<x>a)", "(?P<x>a(?P=x))",
+        # quantified anchors: rejected by re on every supported version
+        "^*", "$+", r"\b{2}", r"\A{2}", r"\B*", "$?",
     ]
-    if sys.version_info < (3, 11):
-        # 3.10's re still accepts quantified anchors; so do we
-        for _p in ("^*", "$+", r"\b{2}", r"\A{2}", r"\B*", "$?"):
-            REJECT.remove(_p)
-            ACCEPT.append(_p)
-    else:
-        REJECT.extend(["^*", "$+", r"\b{2}", r"\A{2}", r"\B*", "$?"])
 
     @pytest.mark.parametrize("pat", ACCEPT)
     def test_accept(self, pat):

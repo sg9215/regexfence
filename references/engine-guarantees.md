@@ -48,9 +48,8 @@ containing them.
 
 - Patterns longer than 10,000 characters are rejected.
 - AST nesting deeper than 100 is rejected.
-- On Python ≥ 3.11 quantified anchors (`^*`, `$+`, `\b{2}`) are rejected
-  like that version's `re`; on 3.10 they are accepted (version-gated to
-  mirror the running interpreter).
+- Quantified anchors (`^*`, `$+`, `\b{2}`) are rejected on every
+  supported Python version (verified on CPython 3.10 and 3.12).
 
 ## Known limits (read before relying on the engine)
 

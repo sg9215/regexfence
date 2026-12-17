@@ -209,9 +209,8 @@ nested patterns), offline assertions, and CLI exit-code contracts.
 - Caps are deliberate divergences from `re`: patterns over 10,000 chars
   and AST nesting over 100 deep are rejected (both documented in the
   parser and in `references/engine-guarantees.md`).
-- On Python ≥ 3.11 quantified anchors (`^*`, `$+`) are rejected like that
-  version's `re`; on 3.10 `re` accepts them and so does the parser
-  (version-gated, tested).
+- Quantified anchors (`^*`, `$+`) are rejected on every supported Python
+  version (verified against 3.10 and 3.12).
 
 ## License
 

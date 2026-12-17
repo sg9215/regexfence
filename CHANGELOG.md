@@ -54,7 +54,7 @@ Initial public release.
   flagged RF002 by the analyzer — previously they would have mis-executed
   as greedy with wrong verdicts.
 - Quantified anchors (`^*`, `$+`, `\b{2}`) and leading quantifier braces
-  (`{2}`) are rejected exactly like `re` (version-gated for 3.10).
+  (`{2}`) are rejected exactly like `re` (verified on 3.10 and 3.12).
 - Class escapes completed: `[\x41-\x5A]`, `[\uXXXX]`, `[\UXXXXXXXX]`,
   `[\N{...}]`, `[\b]` (backspace), octal inside classes.
 - Backreferences validate in-order against closed groups (`\1(a)`,

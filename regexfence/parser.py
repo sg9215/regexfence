@@ -24,19 +24,17 @@ Deliberate, documented divergences from ``re`` (caps, not semantics):
 * patterns longer than ``MAX_PATTERN_LENGTH`` (10,000) are rejected;
 * AST nesting deeper than ``MAX_AST_DEPTH`` (100) is rejected.
 
-On Python >= 3.11 the parser also rejects quantified anchors ("^*", "$+",
-"\\b{2}" -> "nothing to repeat"), matching that version's ``re``; on 3.10
-``re`` accepts them and so does this parser (version-gated).
+Quantified anchors ("^*", "$+", "\\b{2}") raise "nothing to repeat",
+matching ``re`` on every supported version (verified on 3.10 and 3.12).
 """
 from __future__ import annotations
 
-import sys
 from dataclasses import dataclass
 import unicodedata
 
-# Python 3.11+ rejects quantified anchors ("^*" -> "nothing to repeat");
-# 3.10 still accepts them.  Mirror the running interpreter exactly.
-REJECT_ANCHOR_QUANTIFIERS = sys.version_info >= (3, 11)
+# Quantified anchors ("^*" -> "nothing to repeat") are rejected by re on
+# every supported version (verified on CPython 3.10 and 3.12).
+REJECT_ANCHOR_QUANTIFIERS = True
 
 __all__ = [
     "PatternError",
