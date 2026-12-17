@@ -25,7 +25,11 @@ jobs:
         run: python -m regexfence selfcheck
       - name: Demo
         run: python -m regexfence demo --out examples
-      - name: Gate the bundled example patterns
+      - name: Gate the bundled example patterns (expected: exit 1)
         run: |
-          python -m regexfence scan examples/evil-patterns.txt --fail-over 49
-          test $? -eq 1
+          if python -m regexfence scan examples/evil-patterns.txt --fail-over 49; then
+            echo "ERROR: the evil corpus passed the gate - analyzer broken"
+            exit 1
+          else
+            echo "gate correctly failed on the evil corpus"
+          fi
