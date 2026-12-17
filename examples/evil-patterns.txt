@@ -1,0 +1,27 @@
+# One pattern per line. Comments start with #.
+# These are the classic catastrophic-backtracking shapes regexfence flags.
+# Every line in the "evil" section is proven against native re by
+# `regexfence selfcheck` (subprocess kill after a timeout).
+
+# --- evil: nested unbounded quantifiers ---
+(a+)+$
+^([a-zA-Z0-9]+)*$
+(.*)*X
+([a-z]+)*\d$
+
+# --- evil: ambiguity inside unbounded repeats ---
+(a|aa)+$
+^(a|a?)+$
+^(a*)*$
+
+# --- evil: optional tails in unbounded loops ---
+^(\w+\s?)*$
+^(\d+ ?)*$
+
+# --- evil: bounded but exponentially ambiguous ---
+(a?){40}a{40}$
+
+# --- benign (all CLEAR in the audit) ---
+\d{4}-\d{2}-\d{2}
+^\w+@\w+\.\w+$
+[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
